@@ -4,7 +4,12 @@
 #include<iomanip>
 #include<vector>
 using namespace std;
-
+enum mainpermasion {
+	eAll = -1, pListClients = 1, pAddNewClient = 2, pDeleteClient
+	= 4,
+	pUpdateClients = 8, pFindClient = 16, pTranactions = 32,
+	pManageUsers = 64
+};
 struct info
 {
 	string name, phone, pincode, number;
@@ -17,6 +22,7 @@ struct user {
 	short pwers;
 	bool  mk_correct = false;
 };
+user currentuser;
 vector<string>splite(string s1, string deamter = "#||#") {
 	short posstion = 0;
 	vector<string>vx;
@@ -105,7 +111,27 @@ vector<user> read_file_to_user() {
 	}
 	return vx;
 }
+bool checkacssespermastion(int requer){
+		if (currentuser.pwers == -1) {
+			return true;
+		}
+		if ((requer & currentuser.pwers) == requer) {
+			return true;
+		}
+
+		return false;
+	
+}
+void showacssesmassge() {
+	cout << "---------------------------------------------------------------\n";
+	cout << "access denied,you dont have a permession to do this" << endl;
+	cout << "_______________________________________________________________\n";
+}
 void show_client_list() {
+	if (!checkacssespermastion(1)) {
+		showacssesmassge();
+		return;
+	}
 	vector<info>vx = read_file();
 	cout << "\t\t\tCLIENT LIST (" << vx.size() << ") Clients.\n\n";
 	cout << "_____________________________________________________________________________________________________\n\n";
@@ -217,7 +243,7 @@ user add_user() {
 	cout << "do want to give him full exsist ? y/n ?";
 	cin >> number1;
 	if (number1=='y' || number1 == 'Y') {
-		us.pwers == -1;
+		us.pwers = -1;
 		cout << "User Added Successfuly, do you want to add more user ? y/n ?\n";
 		cin >> number1;
 		while (number1=='y' || number1 == 'Y') {
@@ -290,6 +316,10 @@ void add_new_user() {
 
 }
 void add_new_client() {
+	if (!checkacssespermastion(2)) {
+		showacssesmassge();
+		return;
+	}
 	fstream myfile;
 	string line;
 	vector<info>vx;
@@ -371,6 +401,7 @@ bool print_info_user(string s1, user us) {
 	return 0;
 
 }
+
 vector<info>save_info(vector<info>& vx) {
 	fstream myfile;
 	myfile.open("Client.txt", ios::out);
@@ -419,6 +450,7 @@ void fun_od_delete_user(string name, vector<user>& vx) {
 	}
 }
 void fun_of_delet(string name, vector<info>& vx) {
+	
 	string s1;
 	info client;
 	if (findd(name, vx, client)) {
@@ -469,6 +501,10 @@ vector<info> UPD(vector<info>& vx) {
 
 }
 void print_upd() {
+	if (!checkacssespermastion(8)) {
+		showacssesmassge();
+		return;
+	}
 	vector<info>vx = read_file();
 	vector<info>vxx = UPD(vx);
 	vector<info>vxxx = save_info(vxx);
@@ -548,6 +584,10 @@ void print_upd_user() {
 	vector<user>vxxx = save_info_user(vxx);
 }
 void print_find(vector<info>& vx) {
+	if (!checkacssespermastion(16)) {
+		showacssesmassge();
+		return;
+	}
 	string s1 = reserach();
 	for (info c : vx) {
 		if (c.number == s1) {
@@ -654,7 +694,7 @@ void screen_mange_user() {
 		cout << "\t[6] main minue.\n";
 		cout << "===================================================\n";
 		cout << "choose what to you want to do :[1 to 6]\n";
-		cin >> num;
+		cin >> (num);
 		switch (num) {
 
 		case 1: {
@@ -701,7 +741,7 @@ void screen_mange_user() {
 		}
 		case 6: {
 			system("cls");
-			
+	
 			
 			break;
 		}
@@ -751,6 +791,12 @@ void print_the_info() {
 
 		case 3: {
 			system("cls");
+			if (!checkacssespermastion(4)) {
+				system("cls");
+				showacssesmassge();
+				system("pause>0");
+				break;
+			}
 			vector < info>vx = read_file();
 			string s2;
 			cout << "\nlease enter the account number:\t";
@@ -778,8 +824,16 @@ void print_the_info() {
 			break;
 		}
 		case 6: {
+			if (!checkacssespermastion(32)) {
+
+				system("cls");
+				showacssesmassge();
+				system("pause>0");
+				break;
+			}
 			short s2;
 			do {
+				
 				system("cls");
 				cout << "\n_________________________________________________\n";
 				cout << "\tTransaction Main Screen.";
@@ -827,6 +881,12 @@ void print_the_info() {
 
 		}
 		case 7: {
+			if (!checkacssespermastion(64)) {
+				system("cls");
+				showacssesmassge();
+				system("pause> 1");
+				break;
+			}
 			system("cls");
 			screen_mange_user();
 			break;
@@ -869,6 +929,7 @@ void login_secreen() {
 		cout << "please enter the password : ";
 		cin >> number;
 	}
+	currentuser = us;
 	print_the_info();
 	
 
